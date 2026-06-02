@@ -10,6 +10,7 @@ public interface MemTable<K, V> {
   void delete(K key);
   int sizeBytes();
   boolean isEmpty();
+  int countTombstones();
 
   /** Snapshot of all entries (live values + tombstones), used by the engine to flush. */
   Iterable<Map.Entry<K, ValueEntry<V>>> entries();

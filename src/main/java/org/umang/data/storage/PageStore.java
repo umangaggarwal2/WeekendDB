@@ -9,6 +9,7 @@ public interface PageStore extends AutoCloseable {
   void writePage(Page page) throws IOException;
   long allocatePage();
   long pageCount();
+  long fileSize() throws IOException;
   void sync() throws IOException;
 
   @Override

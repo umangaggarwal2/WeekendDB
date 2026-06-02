@@ -70,6 +70,10 @@ public class FilePageStore implements PageStore {
     return nextPageId;
   }
 
+  public long fileSize() throws IOException {
+    return fileChannel.size();
+  }
+
   @Override
   public void sync() throws IOException {
     fileChannel.force(false);

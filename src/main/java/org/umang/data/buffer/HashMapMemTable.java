@@ -9,6 +9,7 @@ public class HashMapMemTable implements MemTable<ByteBuffer, ByteBuffer> {
 
   private final HashMap<ByteBuffer, ValueEntry<ByteBuffer>> map = new HashMap<>();
   private int sizeBytes = 0;
+  private int tombstones;
 
   @Override
   public Optional<ValueEntry<ByteBuffer>> get(ByteBuffer key) {
@@ -46,12 +47,23 @@ public class HashMapMemTable implements MemTable<ByteBuffer, ByteBuffer> {
     sizeBytes = 0;
   }
 
+  @Override
+  public int countTombstones() {
+    return tombstones;
+  }
+
   private void write(ByteBuffer key, ValueEntry<ByteBuffer> newEntry) {
     ByteBuffer safeKey = key.asReadOnlyBuffer();
     ValueEntry<ByteBuffer> previous = map.put(safeKey, newEntry);
     sizeBytes += sizeOf(safeKey, newEntry);
+    if (newEntry.isTombstone()) {
+      tombstones++;
+    }
     if (previous != null) {
       sizeBytes -= sizeOf(safeKey, previous);
+      if (previous.isTombstone()) {
+        tombstones--;
+      }
     }
   }
 
